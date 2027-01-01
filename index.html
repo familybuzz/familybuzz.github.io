@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://www.youtube.com https://apis.google.com https://*.firebasedatabase.app; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://apis.google.com; frame-src https://www.youtube.com https://familybuzz-a2e4e.firebaseapp.com https://*.firebasedatabase.app; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#120F1A">
+<script src="js/cadre.js"></script>
+<title>FAMILY BUZZ · Jeux en famille</title>
+<meta name="description" content="Huit jeux à partager en famille ou entre amis, chacun sur son téléphone : Blind Test, Hitster, Le Quiz, Ciné Quiz, L'Intrus, La Bombe, Le Bac, Skyjo.">
+<link rel="icon" href="assets/ui/app-192.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/ui/app-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Family Buzz">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Family Buzz">
+<meta property="og:title" content="Family Buzz · Jeux en famille">
+<meta property="og:description" content="Huit jeux à partager, chacun sur son téléphone. Ouvre le lien et rejoins la partie !">
+<meta property="og:url" content="https://familybuzz.github.io/">
+<meta property="og:image" content="https://familybuzz.github.io/assets/ui/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le logo Family Buzz et les cartes des huit jeux">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/lilita.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/ui/logo.webp" as="image">
+<link rel="stylesheet" href="v/9c14becc0a/css/app.css">
+<link rel="stylesheet" href="v/9c14becc0a/css/jeux.css">
+<link rel="stylesheet" href="v/9c14becc0a/css/tele.css">
+</head>
+<body>
+<div class="table" aria-hidden="true"></div>
+
+<main id="app">
+<!-- CONFIG FIREBASE MANQUANTE -->
+<section class="screen" id="screen-config">
+  <img class="logo" src="assets/ui/logo.webp" alt="Family Buzz" width="1000" height="640">
+  <div class="panel"><h2 class="h">Configuration requise</h2>
+  <p class="hint">Le multijoueur fonctionne avec Firebase (gratuit). Suis le fichier <b>GUIDE.md</b>, puis colle ta configuration dans <b>js/config.js</b> et recharge la page.</p></div>
+</section>
+
+<!-- ACCUEIL -->
+<section class="screen active" id="screen-home">
+  <div class="bar"><button class="pill me" id="btn-account"><span class="av" id="me-av" aria-hidden="true"></span><span id="me-name">Ton pseudo</span></button><div class="bar-b"><button class="round" id="btn-palm" aria-label="Ton palmarès"><i data-ic="trophy"></i></button><button class="round" id="btn-tele" aria-label="Jouer sur la télé"><i data-ic="tv"></i></button><button class="round" id="btn-rules" aria-label="Règles du jeu"><i data-ic="question"></i></button></div></div>
+  <h1 class="logo-h"><img class="logo" id="logo" src="assets/ui/logo.webp" alt="Family Buzz" width="1000" height="640"></h1>
+  <div id="home-fan"></div>
+  <div class="home-info"><div class="dots" id="home-dots" aria-hidden="true"></div><p id="home-acc"></p><p class="meta" id="home-meta"></p></div>
+  <div class="home-form">
+    <button class="btn pink" id="btn-create"><i data-ic="play"></i><span>Jouer</span></button>
+    <button class="btn yellow" id="btn-join-open"><i data-ic="enter"></i>Rejoindre un salon</button>
+    <button class="pied" id="btn-legal">Mentions légales</button>
+  </div>
+</section>
+
+<!-- TEST DES MUSIQUES (caché : 5 touches sur le logo) -->
+<section class="screen" id="screen-test">
+  <div class="bar"><button class="round" id="btn-test-back" aria-label="Retour à l'accueil"><i data-ic="back"></i></button><h2 class="h">Tester les musiques</h2><span class="round ghost"></span></div>
+  <div class="yt-frame" id="yt-slot-test"><i data-ic="play"></i></div>
+  <p id="test-now" class="hint center" role="status">Touche un titre pour l'écouter.</p>
+  <div class="field"><label for="inp-test-filter">Filtrer par titre ou artiste</label><input id="inp-test-filter" type="search" placeholder="Ex. Dua Lipa, Thriller" autocomplete="off"></div>
+  <div id="test-list"></div>
+</section>
+
+<!-- SALON -->
+<section class="screen" id="screen-lobby">
+  <div class="bar"><button class="round" id="btn-leave" aria-label="Quitter le salon"><i data-ic="back"></i></button><span class="bar-t">Code du salon</span><div class="bar-b"><button class="round" id="btn-l-tele" aria-label="Jouer sur la télé"><i data-ic="tv"></i></button><button class="round" id="btn-share" aria-label="Partager le lien d'invitation"><i data-ic="share"></i></button></div></div>
+  <div class="code" id="lobby-code" role="img"></div>
+  <div class="tvok" id="lobby-tele" hidden><p><i data-ic="tv"></i>Musique</p><div class="seg" id="tele-son" role="group" aria-label="Où sort la musique"><button data-v="tele">Sur la télé</button><button data-v="ici">Ici aussi</button></div></div>
+  <div class="sec-h"><h2 class="sec"><i data-ic="users"></i><b id="lobby-title">Joueurs</b> <span id="lobby-n"></span></h2><button class="link" id="btn-night0" hidden>Remettre à zéro</button></div>
+  <div class="seats" id="lobby-players"></div>
+  <div class="sec-h"><h2 class="sec"><i data-ic="cards"></i>Jeu</h2><button class="link" id="btn-l-rules"><i data-ic="question"></i>Règles</button></div>
+  <div class="small-fan" id="lobby-fan"></div>
+  <div class="home-info"><p id="lobby-acc"></p><p class="meta" id="lobby-meta"></p></div>
+  <div id="lobby-settings">
+    <div data-game-row="blindtest">
+      <h2 class="sec"><i data-ic="playlist"></i>Playlist <span id="pl-count"></span></h2>
+      <div class="pls" id="pls" role="radiogroup" aria-label="Playlist"></div>
+      <div class="panel rows">
+        <div class="row"><span class="lbl">Nombre de titres</span><div class="stepper"><button data-step="tracks" data-dir="-1" aria-label="Moins de titres"><i data-ic="minus"></i></button><output id="val-tracks">10</output><button data-step="tracks" data-dir="1" aria-label="Plus de titres"><i data-ic="plus"></i></button></div></div>
+        <div class="row"><span class="lbl">Durée de l'extrait</span><div class="stepper"><button data-step="clip" data-dir="-1" aria-label="Extrait plus court"><i data-ic="minus"></i></button><output id="val-clip">15 s</output><button data-step="clip" data-dir="1" aria-label="Extrait plus long"><i data-ic="plus"></i></button></div></div>
+        <div class="row col"><span class="lbl">Réponse attendue</span><div class="seg" id="set-mode" role="group" aria-label="Réponse attendue"><button data-v="libre">Titre ou artiste</button><button data-v="impose">Imposée au hasard</button></div></div>
+      </div>
+    </div>
+    <div data-game-row="hitster">
+      <div class="panel rows">
+        <div class="row"><span class="lbl">Cartes pour gagner</span><div class="stepper"><button data-step="hcards" data-dir="-1" aria-label="Moins de cartes"><i data-ic="minus"></i></button><output id="val-hcards">10</output><button data-step="hcards" data-dir="1" aria-label="Plus de cartes"><i data-ic="plus"></i></button></div></div>
+        <div class="row"><span class="lbl">Paquet de cartes</span><b class="num" id="h-deck-count"></b></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel done" id="lobby-done" hidden><span class="lbl">Déjà joués</span><span id="done-cards"></span></div>
+  <div class="dock"><button class="btn pink" id="btn-start" hidden><i data-ic="play"></i><span>Lancer la partie</span></button><p class="wait" id="lobby-wait"><i data-ic="crown"></i>L'hôte va lancer la partie</p></div>
+</section>
+
+<!-- BLIND TEST -->
+<section class="screen play" id="screen-game">
+  <div class="bar"><button class="round" data-quit aria-label="Quitter la partie"><i data-ic="exit"></i></button><span class="chip"><i data-ic="cards"></i><b id="g-round">1</b>/<span id="g-total">10</span></span><span class="chip need" id="g-badge" hidden></span><span class="chip gold"><i data-ic="star"></i><b id="g-myscore">0</b></span></div>
+  <div class="timebar" aria-hidden="true"><div id="g-timebar"></div></div>
+  <div class="stage-wrap"><button class="round b-son coin" aria-label="Bruitages"></button><div class="rings" id="g-rings" aria-hidden="true"><s></s><s></s></div><div class="eq" id="g-eq" aria-hidden="true"></div><div class="stage" id="g-stage"></div></div>
+  <p class="state" id="g-state" role="status"></p>
+  <button class="buzzer" id="btn-buzz" aria-label="Buzzer"><img class="up" src="assets/ui/buzz_up.webp" alt="" width="720" height="640" draggable="false"><img class="down" src="assets/ui/buzz_down.webp" alt="" width="720" height="640" draggable="false"><img class="off" src="assets/ui/buzz_off.webp" alt="" width="720" height="640" draggable="false"></button>
+  <div class="duo"><button class="btn sm dark" id="btn-idk"><i data-ic="question"></i>Je ne sais pas</button><button class="btn sm dark" id="btn-skip" hidden><i data-ic="skip"></i>Passer</button></div>
+  <div class="scores" id="g-players"></div>
+</section>
+
+<!-- HITSTER -->
+<section class="screen play" id="screen-hitster">
+  <div class="bar"><button class="round" data-quit aria-label="Quitter la partie"><i data-ic="exit"></i></button><span class="chip"><i data-ic="cardsthree"></i><b id="h-deckleft">0</b> cartes</span><span class="chip gold"><i data-ic="target"></i>Objectif <b id="h-target">10</b></span></div>
+  <p class="turn" id="h-turn" role="status"></p>
+  <p class="final" id="h-finalround" hidden></p>
+  <div class="stage-wrap"><button class="round b-son coin" aria-label="Bruitages"></button><div class="rings" id="h-rings" aria-hidden="true"><s></s><s></s></div><div class="eq" id="h-eq" aria-hidden="true"></div><div class="stage" id="h-stage"></div></div>
+  <p class="state" id="h-state" role="status"></p>
+  <div class="duo" id="h-actions-active"><button class="btn sm dark" id="btn-h-replay"><i data-ic="replay"></i>Réécouter</button><button class="btn pink" id="btn-h-place"><i data-ic="pin"></i>Placer</button></div>
+  <div class="scores" id="h-players"></div>
+  <div class="mine"><button class="mine-h" id="btn-h-board"><i data-ic="calendar"></i>Ma ligne du temps<i data-ic="right"></i></button><div class="tl small" id="h-mine"></div></div>
+  <div class="duo" id="h-host-tools" hidden><button class="btn sm dark" id="btn-h-skip"><i data-ic="skip"></i>Carte suivante</button></div>
+</section>
+
+<!-- JEUX DU SOCLE COMMUN : Quiz, Ciné Quiz, L'Intrus, La Bombe, Le Bac, Skyjo -->
+<section class="screen play xplay" id="screen-x">
+  <div class="bar"><div class="bar-b"><button class="round" data-quit aria-label="Quitter la partie"><i data-ic="exit"></i></button><button class="round b-son" id="btn-son" aria-label="Bruitages"></button></div><span class="chip" id="x-chip"></span><span class="chip gold" id="x-gold"></span></div>
+  <div class="xtime" id="x-time" hidden><div class="timebar" aria-hidden="true"><div id="x-timebar"></div></div><b id="x-sec"></b></div>
+  <div id="x-body"></div>
+  <p class="state" id="x-state" role="status"></p>
+  <div class="scores" id="x-players"></div>
+</section>
+
+<!-- TÉLÉ -->
+<section class="screen" id="screen-tele"><div class="burst" aria-hidden="true"></div><div id="tv-body"></div><div id="tv-bas"></div></section>
+
+<!-- FIN HITSTER -->
+<section class="screen" id="screen-hend">
+  <div class="end-h"><h1 class="h big" id="hend-title">Fin de partie</h1><p class="hint" id="hend-sub"></p><p class="bravo" id="hend-bravo" role="status" hidden></p></div>
+  <div class="podium" id="hend-podium"></div>
+  <div id="hend-list"></div>
+  <div class="dock"><button class="btn pink" id="btn-h-replay-game" hidden><i data-ic="cards"></i>Retour au salon</button><p class="wait" id="hend-wait"><i data-ic="crown"></i>L'hôte choisit la suite</p><button class="btn dark" id="btn-h-home-end"><i data-ic="house"></i>Quitter le salon</button></div>
+</section>
+
+<!-- FIN BLIND TEST -->
+<section class="screen" id="screen-end">
+  <div class="end-h"><h1 class="h big">Classement final</h1><p class="hint" id="end-sub"></p><p class="bravo" id="end-bravo" role="status" hidden></p></div>
+  <div class="podium" id="end-podium"></div>
+  <div class="ranking" id="end-ranking"></div>
+  <h2 class="sec" id="end-cards-h"><i data-ic="cards"></i>Les cartes de la partie</h2>
+  <div class="hand" id="end-cards"></div>
+  <div class="dock"><button class="btn pink" id="btn-replay" hidden><i data-ic="cards"></i>Retour au salon</button><p class="wait" id="end-wait"><i data-ic="crown"></i>L'hôte choisit la suite</p><button class="btn dark" id="btn-home-end"><i data-ic="house"></i>Quitter le salon</button></div>
+</section>
+</main>
+
+<!-- FEUILLES ET MODALES -->
+<div class="sheet" id="ov-account" role="dialog" aria-modal="true" aria-labelledby="t-acc"><div class="sheet-in">
+  <div class="sheet-h"><h2 class="h" id="t-acc">Toi</h2><button class="round" data-close aria-label="Fermer"><i data-ic="x"></i></button></div>
+  <div class="moi" aria-hidden="true"><img id="moi" alt="" width="384" height="384"></div>
+  <div class="field"><label for="inp-pseudo">Ton pseudo</label><input id="inp-pseudo" maxlength="14" placeholder="Ex. Maxime" autocomplete="nickname" enterkeyhint="done"></div>
+  <fieldset class="avatars"><legend>Ton avatar</legend><div id="avatars"></div></fieldset>
+  <button class="btn pink" id="btn-pseudo"><i data-ic="check"></i><span>Enregistrer</span></button>
+  <div class="volume"><button class="round b-son" id="btn-son-moi" aria-label="Bruitages"></button><div><p><label for="vol">Bruitages</label><output id="vol-v" for="vol"></output></p><input type="range" id="vol" min="0" max="100" step="5" aria-describedby="vol-h"><small id="vol-h">La musique du Blind Test et du Hitster n'est pas concernée.</small></div></div>
+  <div id="install" hidden><h3 class="sec"><i data-ic="install"></i>Sur ton téléphone</h3><p class="hint" id="install-t">Garde Family Buzz à portée de main, avec son icône et en plein écran.</p><button class="btn cyan" id="btn-install"><i data-ic="plus"></i>Ajouter à l'écran d'accueil</button></div>
+  <div id="acc-box"><h3 class="sec"><i data-ic="lock"></i>Ton compte</h3><p class="hint">Facultatif : il retient ton pseudo, ton avatar et ton palmarès sur tous tes appareils.</p>
+  <div id="auth-out">
+    <button class="btn white" id="btn-google"><i data-ic="google"></i>Continuer avec Google</button>
+    <div class="or">ou avec un pseudo</div>
+    <div class="field"><label for="auth-pseudo">Pseudo du compte</label><input id="auth-pseudo" maxlength="14" placeholder="Ex. Maxime" autocomplete="username"></div>
+    <div class="field"><label for="auth-pass">Mot de passe</label><input id="auth-pass" type="password" autocomplete="current-password" aria-describedby="pass-h"><small id="pass-h">Nouveau compte : 8 caractères minimum, sans ton pseudo</small></div>
+    <p class="err" id="auth-err" role="alert"></p>
+    <div class="duo"><button class="btn cyan" id="btn-login">Se connecter</button><button class="btn dark" id="btn-signup">Créer un compte</button></div>
+  </div>
+  <div id="auth-in" hidden><p class="who"><i data-ic="check"></i>Connecté : <b id="auth-name"></b></p><button class="btn dark" id="btn-logout"><i data-ic="exit"></i>Déconnexion</button><button class="lien danger" id="btn-del">Supprimer mon compte</button></div></div>
+  <button class="lien" id="btn-prive"><i data-ic="lock"></i>Tes données</button>
+</div></div>
+
+<div class="sheet" id="ov-prive" role="dialog" aria-modal="true" aria-labelledby="t-prive"><div class="sheet-in">
+  <div class="sheet-h"><h2 class="h" id="t-prive">Tes données</h2><button class="round" data-close aria-label="Fermer"><i data-ic="x"></i></button></div>
+  <div class="prive">
+    <p>Family Buzz est un jeu en famille, sans publicité ni mesure d'audience. Voici ce qui est enregistré, et pourquoi.</p>
+    <h3>Pendant une partie</h3><p>Ton pseudo, ton avatar, tes réponses et tes points sont envoyés aux joueurs du salon. Toute personne qui a le code peut les voir. Le salon est effacé quand le dernier joueur le quitte, ou quand la télé s'arrête si tu joues avec. S'il est abandonné, il est effacé après trois jours environ, quand quelqu'un crée un nouveau salon.</p>
+    <h3>Si tu crées un compte</h3><p>Il est facultatif et sert seulement à retrouver ton pseudo, ton avatar et ton palmarès. Le palmarès contient, pour chaque partie finie, le jeu, la date, ton score, ta place et le nombre de joueurs. Le nom des autres n'y est pas, et toi seul peux le lire. Avec un pseudo et un mot de passe, aucune adresse e-mail n'est demandée, et personne ne peut lire ton mot de passe. Avec Google, ton nom et ton adresse e-mail sont transmis pour te reconnaître. Tu peux supprimer ton compte ici à tout moment.</p>
+    <h3>Sur ton téléphone</h3><p>Ton pseudo, ton avatar et tes réglages y sont gardés. Ton palmarès aussi, tant que tu n'as pas de compte. Tu peux l'effacer en bas de la page Palmarès. Effacer les données du site supprime tout.</p>
+    <h3>Services utilisés</h3><p>Firebase (Google) fait circuler les parties et gère les comptes. YouTube (Google) lit la musique et les clips du Blind Test et du Hitster, ainsi que les extraits du Ciné Quiz, et peut déposer ses propres cookies. Il n'est pas chargé pour les autres jeux. GitHub héberge le site. Si tu cherches une télé, Google Cast la trouve et l'application DashCast y ouvre la page de ton salon. Si tu réponds à la voix, c'est ton navigateur qui transforme ta voix en texte, en l'envoyant à son propre service (Google pour Chrome). Family Buzz ne reçoit que le texte.</p>
+  </div>
+</div></div>
+
+<div class="sheet" id="ov-legal" role="dialog" aria-modal="true" aria-labelledby="t-legal"><div class="sheet-in">
+  <div class="sheet-h"><h2 class="h" id="t-legal">Mentions légales</h2><button class="round" data-close aria-label="Fermer"><i data-ic="x"></i></button></div>
+  <div class="prive">
+    <h3>Éditeur</h3><p>Family Buzz est un site gratuit, édité à titre non professionnel par une personne qui a choisi de rester anonyme, comme le permet l'article 1-1, II de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique. Ses coordonnées sont connues de l'hébergeur.</p>
+    <h3>Hébergeur</h3><p>GitHub, Inc.<br>88 Colin P. Kelly Jr. Street<br>San Francisco, CA 94107, États-Unis</p>
+    <h3>Signaler un contenu</h3><p>Si un contenu du site pose problème, tu peux le signaler à l'hébergeur à l'adresse ci-dessus.</p>
+    <h3>Musique, clips et extraits</h3><p>Ils sont lus directement depuis YouTube. Family Buzz n'en garde aucune copie.</p>
+  </div>
+  <button class="lien" id="btn-legal-prive"><i data-ic="lock"></i>Tes données</button>
+</div></div>
+
+<div class="sheet mid" id="ov-del" role="alertdialog" aria-modal="true" aria-labelledby="t-del" aria-describedby="del-hint"><div class="sheet-in center">
+  <h2 class="h" id="t-del">Supprimer ton compte ?</h2><p class="hint" id="del-hint">C'est définitif. Tu pourras toujours jouer sans compte.</p>
+  <div class="field" id="del-pass-f"><label for="del-pass">Ton mot de passe, pour confirmer</label><input id="del-pass" type="password" autocomplete="current-password"></div>
+  <p class="hint" id="del-google" hidden>Google va te demander de confirmer que c'est bien toi.</p>
+  <p class="err" id="del-err" role="alert"></p>
+  <button class="btn pink" data-close>Garder mon compte</button>
+  <button class="btn dark" id="btn-del-ok"><i data-ic="x"></i>Supprimer</button>
+</div></div>
+
+<div class="sheet" id="ov-rules" role="dialog" aria-modal="true" aria-labelledby="t-rules"><div class="sheet-in">
+  <div class="sheet-h"><h2 class="h" id="t-rules"></h2><button class="round" data-close aria-label="Fermer"><i data-ic="x"></i></button></div>
+  <div class="rules-top"><div id="rules-card"></div><p class="meta" id="rules-meta"></p></div>
+  <ul class="rules" id="rules-list"></ul>
+</div></div>
+
+<div class="sheet" id="ov-join" role="dialog" aria-modal="true" aria-labelledby="t-join"><div class="sheet-in">
+  <div class="sheet-h"><h2 class="h" id="t-join">Rejoindre un salon</h2><button class="round" data-close aria-label="Fermer"><i data-ic="x"></i></button></div>
+  <label class="codein" for="inp-code"><span class="sr">Code du salon, 5 caractères</span><span class="cells" id="code-cells" aria-hidden="true"></span><input id="inp-code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+  <button class="btn yellow" id="btn-join"><i data-ic="enter"></i>Rejoindre</button>
+</div></div>
+
+<div class="sheet top" id="ov-answer" role="dialog" aria-modal="true" aria-labelledby="t-ans"><div class="sheet-in">
+  <div class="ans-top"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="v" id="ans-ring" cx="50" cy="50" r="43" pathLength="1"/></svg><b id="ans-timer">20</b></div><div><h2 class="h" id="t-ans">À toi de répondre !</h2><p class="hint" id="ans-hint"></p></div></div>
+  <div class="ans-line"><input id="inp-answer" aria-label="Ta réponse" placeholder="Ta réponse" autocomplete="off" enterkeyhint="send"><button class="mic" id="btn-mic" aria-label="Répondre à la voix"><i data-ic="dictate"></i></button></div>
+  <button class="btn green" id="btn-send-answer"><i data-ic="send"></i>Valider</button>
+</div></div>
+
+<div class="full" id="ov-reveal" role="dialog" aria-modal="true" aria-label="Révélation"><div class="burst" aria-hidden="true"></div><div class="full-in">
+  <p class="verdict" id="rev-verdict" role="status"></p><div class="stage" id="rev-stage"></div><p class="sr" id="rev-text"></p>
+  <div class="next"><span id="rev-next">Titre suivant</span><div><s id="rev-bar"></s></div></div>
+  <button class="btn sm dark nextb" id="btn-next" hidden><i data-ic="skip"></i>Suivant</button>
+</div></div>
+
+<div class="full" id="ov-hreveal" role="dialog" aria-modal="true" aria-label="Révélation"><div class="burst" aria-hidden="true"></div><div class="full-in">
+  <p class="verdict" id="hrev-verdict" role="status"></p><div class="stage" id="hrev-stage"></div><p class="sr" id="hrev-text"></p>
+  <div class="tl small" id="hrev-tl"></div>
+  <button class="btn sm dark nextb" id="btn-h-next" hidden><i data-ic="skip"></i>Suivant</button>
+</div></div>
+
+<div class="sheet tall" id="ov-board" role="dialog" aria-modal="true" aria-labelledby="board-title"><div class="sheet-in">
+  <div class="sheet-h"><h2 class="h" id="board-title"></h2><button class="round" id="btn-board-close" aria-label="Fermer"><i data-ic="x"></i></button></div>
+  <p class="hint" id="board-hint"></p>
+  <div class="dragzone" id="dragzone"><div class="mc back drag" id="drag-card"></div></div>
+  <div class="tl" id="board-track"></div>
+  <button class="btn green" id="btn-board-confirm" disabled><i data-ic="check"></i><span>Choisis un emplacement</span></button>
+</div></div>
+
+<div class="sheet mid" id="audio-unlock" role="dialog" aria-modal="true" aria-labelledby="t-snd"><div class="sheet-in center">
+  <div class="snd"><i data-ic="speaker"></i></div><h2 class="h" id="t-snd">Active le son</h2>
+  <p class="hint" id="t-snd-h">Ton téléphone bloque le son tant que tu n'as pas touché l'écran.</p>
+  <button class="btn yellow" id="btn-unlock"><i data-ic="hand"></i>Activer le son</button>
+  <p class="wait" id="unlock-wait" hidden><i data-ic="check"></i>C'est bon pour toi, on attend les autres</p>
+  <div class="ready" id="unlock-dots" aria-hidden="true"></div><p class="hint" id="unlock-status"></p>
+  <p class="err" id="unlock-yt" role="alert" hidden>YouTube ne se charge pas sur ce téléphone : tu peux jouer, mais sans musique ni vidéo ici. Vérifie ton réseau ou ton bloqueur de pub.</p>
+  <button class="btn sm dark" data-quit>Quitter</button>
+</div></div>
+
+<div class="full" id="ov-view" role="dialog" aria-modal="true" aria-label="Carte"><div class="burst" aria-hidden="true"></div><div class="full-in view"><button class="round" data-close aria-label="Fermer"><i data-ic="x"></i></button><div class="stage" id="view-stage" data-spin></div><p class="sr" id="view-text"></p><p class="hint center"><i data-ic="hand"></i> Fais glisser pour retourner la carte</p></div></div>
+
+<div class="sheet mid" id="ov-quit" role="dialog" aria-modal="true" aria-labelledby="t-quit" aria-describedby="quit-hint"><div class="sheet-in center">
+  <h2 class="h" id="t-quit"></h2><p class="hint" id="quit-hint"></p>
+  <button class="btn pink" id="btn-quit-stay" data-close>Rester</button>
+  <button class="btn dark" id="btn-quit-go"><i data-ic="exit"></i>Quitter</button>
+  <button class="btn dark" id="btn-quit-stop" hidden><i data-ic="flag"></i>Arrêter pour tout le monde</button>
+</div></div>
+
+<div class="sheet" id="ov-palm" role="dialog" aria-modal="true" aria-labelledby="t-palm"><div class="sheet-in">
+  <div class="sheet-h"><h2 class="h" id="t-palm">Ton palmarès</h2><button class="round" data-close aria-label="Fermer"><i data-ic="x"></i></button></div>
+  <div class="ph"><img id="palm-av" alt="" width="384" height="384"><b id="palm-nom"></b></div>
+  <div class="pt" id="palm-tot"></div>
+  <p class="hint center" id="palm-vide">Termine une partie pour ouvrir ton palmarès. Une partie arrêtée en route ne compte pas.</p>
+  <div class="pjs" id="palm-jeux"></div>
+  <div id="palm-dern"><h3 class="sec"><i data-ic="calendar"></i>Dernières parties</h3><ul class="pl-l" id="palm-list"></ul></div>
+  <button class="lien danger" id="btn-palm-x">Effacer mon palmarès</button>
+</div></div>
+
+<div class="sheet mid" id="ov-palm-x" role="alertdialog" aria-modal="true" aria-labelledby="t-palm-x" aria-describedby="palm-x-h"><div class="sheet-in center">
+  <h2 class="h" id="t-palm-x">Effacer ton palmarès ?</h2><p class="hint" id="palm-x-h">Tes parties, tes victoires et tes records seront perdus. C'est définitif.</p>
+  <button class="btn pink" data-close>Garder mon palmarès</button>
+  <button class="btn dark" id="btn-palm-ok"><i data-ic="x"></i>Effacer</button>
+</div></div>
+
+<div class="sheet" id="ov-tele" role="dialog" aria-modal="true" aria-labelledby="t-tele"><div class="sheet-in">
+  <div class="sheet-h"><h2 class="h" id="t-tele">Jouer sur la télé</h2><button class="round" data-close aria-label="Fermer"><i data-ic="x"></i></button></div>
+  <div class="tvi" aria-hidden="true"><div class="ec"><img src="assets/ui/logo.webp" alt="" width="1000" height="640"></div><i></i><i></i><i></i></div>
+  <p class="hint">La partie s'affiche en grand et la musique sort de la télé. Les téléphones servent de manettes.</p>
+  <p id="cast-etat" class="cherche" role="status"><i></i><span id="cast-txt">On prépare la recherche…</span></p>
+  <button class="btn pink" id="btn-cast"><i data-ic="tv"></i>Choisir ma télé</button>
+  <button class="btn dark" id="btn-cast-stop" hidden><i data-ic="x"></i>Arrêter sur la télé</button>
+  <p class="tv-note" id="cast-non" hidden><i data-ic="question"></i>La recherche de télé marche avec Chrome, sur Android ou sur ordinateur. Ici, utilise le code.</p>
+  <p class="err" id="cast-err" role="alert"></p>
+  <details id="tele-plus"><summary>Ma télé n'apparaît pas<i data-ic="right"></i></summary>
+  <div id="tele-ici">
+    <p class="tv-note" id="tele-tel" hidden><i data-ic="install"></i>Tu es sur un petit écran. Ouvre plutôt cette page sur la télé, ou sur un ordinateur branché à la télé.</p>
+    <button class="btn yellow" id="btn-tele-go"><i data-ic="tv"></i>Utiliser cet écran</button>
+    <div class="or">ou affiche une partie déjà ouverte</div>
+    <div class="field"><label for="inp-tele">Code du salon</label><div class="ans-line"><input id="inp-tele" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Ex. K7PQ2"><button class="mic" id="btn-tele-code" aria-label="Afficher ce salon"><i data-ic="enter"></i></button></div></div>
+    <p class="err" id="tele-err" role="alert"></p>
+  </div>
+  <ol class="tv-pas" id="tele-aide" hidden>
+    <li><b>1</b><span>Sur la télé, ou un ordinateur branché à la télé, ouvre <strong id="tele-site"></strong></span></li>
+    <li><b>2</b><span>Touche l'icône télé, en haut de l'accueil</span></li>
+    <li><b>3</b><span>Entre le code <strong id="tele-code"></strong></span></li>
+  </ol>
+  </details>
+</div></div>
+
+<div id="recu" aria-live="polite"><img src="assets/ui/logo.webp" alt="Family Buzz" width="1000" height="640"><p id="recu-t">Connexion au salon…</p></div>
+<div id="tv-top" hidden><img src="assets/ui/logo.webp" alt="Family Buzz" width="1000" height="640"><p id="tv-jeu"></p><div id="tv-time" hidden><div><i></i></div><b></b></div><p id="tv-code"></p><div class="tv-btn"><button class="round" id="btn-tv-plein" aria-label="Plein écran"><i data-ic="plein"></i></button><button class="round" id="btn-tv-exit" aria-label="Quitter le mode télé"><i data-ic="exit"></i></button></div></div>
+<div class="net" id="net" role="status"><i data-ic="wifi"></i>Connexion perdue, on réessaie…</div>
+<div class="wipe" id="wipe" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s><s></s></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status"></div>
+<!-- Lecteur YouTube : jamais déplacé dans le DOM, sinon le son se coupe -->
+<div id="yt-holder"><div id="yt-player"></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" integrity="sha384-1/m+A1jVWbD3yiK3/vtFvm1+LjK1WLpSoDY+Kaxppwn/yP9BVSgdHTNQVOjrzUO5" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="v/9c14becc0a/vendor/gsap.min.js"></script>
+<script type="module" src="v/9c14becc0a/js/main.js"></script>
+</body>
+</html>
