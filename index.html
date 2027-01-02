@@ -25,9 +25,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/lilita.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/ui/logo.webp" as="image">
-<link rel="stylesheet" href="v/b07bd91d22/css/app.css">
-<link rel="stylesheet" href="v/b07bd91d22/css/jeux.css">
-<link rel="stylesheet" href="v/b07bd91d22/css/tele.css">
+<link rel="stylesheet" href="v/fd4cd7bec6/css/app.css">
+<link rel="stylesheet" href="v/fd4cd7bec6/css/jeux.css">
+<link rel="stylesheet" href="v/fd4cd7bec6/css/tele.css">
+<link rel="stylesheet" href="v/fd4cd7bec6/css/equipes.css">
 </head>
 <body>
 <div class="table" aria-hidden="true"></div>
@@ -67,8 +68,10 @@
   <div class="bar"><button class="round" id="btn-leave" aria-label="Quitter le salon"><i data-ic="back"></i></button><span class="bar-t">Code du salon</span><div class="bar-b"><button class="round" id="btn-l-tele" aria-label="Jouer sur la télé"><i data-ic="tv"></i></button><button class="round" id="btn-share" aria-label="Partager le lien d'invitation"><i data-ic="share"></i></button></div></div>
   <div class="code" id="lobby-code" role="img"></div>
   <div class="tvok" id="lobby-tele" hidden><p><i data-ic="tv"></i>Musique</p><div class="seg" id="tele-son" role="group" aria-label="Où sort la musique"><button data-v="tele">Sur la télé</button><button data-v="ici">Ici aussi</button></div></div>
-  <div class="sec-h"><h2 class="sec"><i data-ic="users"></i><b id="lobby-title">Joueurs</b> <span id="lobby-n"></span></h2><button class="link" id="btn-night0" hidden>Remettre à zéro</button></div>
+  <div class="sec-h"><h2 class="sec"><i data-ic="users"></i><b id="lobby-title">Joueurs</b> <span id="lobby-n"></span></h2><button class="link" id="btn-eq-mix" hidden><i data-ic="shuffle"></i>Mélanger</button><button class="link" id="btn-night0" hidden>Remettre à zéro</button></div>
+  <div id="eq-box" hidden><div class="seg" id="eq-n" role="group" aria-label="Équipes"><button data-v="0">Solo</button><button data-v="2">2 équipes</button><button data-v="3">3</button><button data-v="4">4</button></div><p class="hint" id="eq-hint"></p></div>
   <div class="seats" id="lobby-players"></div>
+  <div class="eqc" id="lobby-eq" hidden></div>
   <div class="sec-h"><h2 class="sec"><i data-ic="cards"></i>Jeu</h2><button class="link" id="btn-l-rules"><i data-ic="question"></i>Règles</button></div>
   <div class="small-fan" id="lobby-fan"></div>
   <div class="home-info"><p id="lobby-acc"></p><p class="meta" id="lobby-meta"></p></div>
@@ -114,7 +117,7 @@
   <p class="state" id="h-state" role="status"></p>
   <div class="duo" id="h-actions-active"><button class="btn sm dark" id="btn-h-replay"><i data-ic="replay"></i>Réécouter</button><button class="btn pink" id="btn-h-place"><i data-ic="pin"></i>Placer</button></div>
   <div class="scores" id="h-players"></div>
-  <div class="mine"><button class="mine-h" id="btn-h-board"><i data-ic="calendar"></i>Ma ligne du temps<i data-ic="right"></i></button><div class="tl small" id="h-mine"></div></div>
+  <div class="mine"><button class="mine-h" id="btn-h-board"><i data-ic="calendar"></i><span id="h-ligne">Ma ligne du temps</span><i data-ic="right"></i></button><div class="tl small" id="h-mine"></div></div>
   <div class="duo" id="h-host-tools" hidden><button class="btn sm dark" id="btn-h-skip"><i data-ic="skip"></i>Carte suivante</button></div>
 </section>
 
@@ -325,7 +328,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" integrity="sha384-1/m+A1jVWbD3yiK3/vtFvm1+LjK1WLpSoDY+Kaxppwn/yP9BVSgdHTNQVOjrzUO5" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
-<script src="v/b07bd91d22/vendor/gsap.min.js"></script>
-<script type="module" src="v/b07bd91d22/js/main.js"></script>
+<script src="v/fd4cd7bec6/vendor/gsap.min.js"></script>
+<script type="module" src="v/fd4cd7bec6/js/main.js"></script>
 </body>
 </html>
